@@ -8,6 +8,7 @@
 | 季节平滑配置 | 设置水平、趋势、季节系数与早班备水上限，异步执行预测和滚动回测 |
 | 七日备水交班单 | 查看点预测、整升需求、备水差额、误差与起点明细，复核通过后导出 CSV |
 | 早班交班复核 | 记录签核决定和意见，保留运行审计 |
+| 按周盲测 | 报名锁定参数与训练历史，复核负责人另交整周实测，首份分数发布后揭晓 |
 
 ## 启动
 
@@ -38,6 +39,10 @@ docker compose exec -T backend python -m scripts.seed_demo
 | `GET /api/runs/{id}` | 等待 `completed`，查看 `result` 的交班单、回测及拟合截点 |
 | `POST /api/runs/{id}/review` | 复核负责人提交 `decision` 和 `note`，批准值为 `approved` |
 | `GET /api/runs/{id}/export/staging_handover` | 下载批准后的七日备水交班单，其他表使用相应结果键 |
+| `POST /api/blind/trials` | 报名盲测，锁定参数与该周之前的训练历史，返回分到的周 |
+| `GET /api/blind/trials/{id}` | 查看锁定历史；首份分数发布前不返回结果与实测 |
+| `GET /api/blind/weeks/{week_start}` | 查看周状态与待办报名数；发布后返回共用实测 |
+| `POST /api/blind/weeks/{week_start}/actuals` | 复核负责人提交整周实测，同周报名共用一套读数 |
 
 从项目根目录生成可直接导入的完整演示 CSV。它与固定 seed 使用同一套数据。
 

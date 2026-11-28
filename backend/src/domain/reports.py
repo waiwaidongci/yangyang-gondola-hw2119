@@ -47,6 +47,28 @@ def trace(checks: list[ForecastCheck]) -> dict:
     ])
 
 
+def blind_trace(checks: list[ForecastCheck]) -> dict:
+    return table("blind_backtest", "盲测周逐日计分", {
+        "origin_date": "锁定历史截至日期", "target_date": "盲测日期", "step": "预测提前天数",
+        "actual_liters": "复核实测（升）", "hw_liters": "季节平滑预测（升）", "naive_liters": "季节朴素预测（升）",
+        "hw_error_liters": "季节平滑有符号误差（升）", "naive_error_liters": "季节朴素有符号误差（升）",
+    }, [
+        {"origin_date": row.origin, "target_date": row.target, "step": row.step, "actual_liters": row.actual,
+         "hw_liters": row.holt_winters, "naive_liters": row.seasonal_naive,
+         "hw_error_liters": row.holt_winters - row.actual, "naive_error_liters": row.seasonal_naive - row.actual}
+        for row in checks
+    ])
+
+
+def blind_accuracy(rows: list[dict]) -> dict:
+    return table("blind_accuracy", "盲测周总体与分步误差", {
+        "scope": "比较范围", "samples": "起步天数", "hw_mae_liters": "季节平滑 MAE（升）",
+        "naive_mae_liters": "季节朴素 MAE（升）", "mae_delta_liters": "季节平滑减季节朴素 MAE（升）",
+        "hw_rmse_liters": "季节平滑 RMSE（升）", "naive_rmse_liters": "季节朴素 RMSE（升）",
+        "hw_bias_liters": "季节平滑平均有符号误差（升）", "naive_bias_liters": "季节朴素平均有符号误差（升）",
+    }, rows)
+
+
 def accuracy(rows: list[dict]) -> dict:
     return table("backtest_accuracy", "总体与提前天数误差对照", {
         "scope": "比较范围", "samples": "起点与目标配对数", "hw_mae_liters": "季节平滑 MAE（升）",

@@ -10,12 +10,14 @@ from src.config.settings import SEED_DEMO
 from src.middlewares.body_limit import BodyLimit
 from src.middlewares.errors import data_conflict, invalid_data, missing_data
 from src.middlewares.request_id import request_id
-from src.routes import auth, datasets, runs, system
+from src.routes import auth, blind, datasets, runs, system
+from src.services.blind import ensure_schedule
 
 
 @asynccontextmanager
 async def lifespan(_):
     bootstrap()
+    ensure_schedule()
     if SEED_DEMO:
         try:
             seed()
@@ -31,6 +33,6 @@ app.add_exception_handler(ValueError, invalid_data)
 app.add_exception_handler(LookupError, missing_data)
 app.add_exception_handler(IntegrityError, data_conflict)
 api = APIRouter(prefix='/api')
-for module in (system, auth, datasets, runs):
+for module in (system, auth, datasets, runs, blind):
     api.include_router(module.router)
 app.include_router(api)

@@ -4,6 +4,7 @@ import time
 from redis import RedisError
 
 from src.config.settings import ARTIFACT_DIR
+from src.services import blind
 from src.services.execution import claim, execute, recover_jobs
 from src.services.queue import QUEUE_KEY, redis_client
 
@@ -16,11 +17,16 @@ def heartbeat():
 def worker():
     logging.basicConfig(level=logging.INFO)
     recover_jobs()
+    blind.recover()
     while True:
         heartbeat()
         job = claim()
         if job is not None:
             execute(job)
+            continue
+        trial = blind.claim()
+        if trial is not None:
+            blind.execute(trial)
             continue
         try:
             redis_client.brpop(QUEUE_KEY, timeout=2)
